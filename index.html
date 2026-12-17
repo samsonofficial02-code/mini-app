@@ -6,91 +6,201 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
-    --bg: var(--tg-theme-bg-color, #0f1419);
-    --card: var(--tg-theme-secondary-bg-color, #1c2530);
-    --text: var(--tg-theme-text-color, #ffffff);
-    --hint: var(--tg-theme-hint-color, #8a9aa9);
-    --accent: var(--tg-theme-button-color, #3a7bd5);
-    --accent-text: var(--tg-theme-button-text-color, #ffffff);
+    --bg1: #0b1020;
+    --bg2: #141a33;
+    --bg3: #1b2245;
+    --card: rgba(255,255,255,0.06);
+    --card-border: rgba(255,255,255,0.12);
+    --text: #ffffff;
+    --hint: #9aa7c7;
+    --accent1: #7b5cff;
+    --accent2: #23d5ab;
+    --accent3: #ff7ac6;
+    --danger: #ff5c7a;
   }
+
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
   body {
     margin: 0;
-    padding: 20px 16px 100px;
+    padding: 20px 16px 110px;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
     color: var(--text);
     min-height: 100vh;
+    background:
+      radial-gradient(900px 500px at 10% -10%, rgba(123,92,255,0.35), transparent 60%),
+      radial-gradient(700px 500px at 110% 10%, rgba(35,213,171,0.25), transparent 60%),
+      radial-gradient(800px 600px at 50% 120%, rgba(255,122,198,0.22), transparent 60%),
+      linear-gradient(160deg, var(--bg1), var(--bg2) 45%, var(--bg3));
+    background-attachment: fixed;
   }
-  .screen { display: none; animation: fade .25s ease; }
+
+  .screen { display: none; animation: fade .3s ease; }
   .screen.active { display: block; }
-  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes fade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
-  h1 { font-size: 28px; margin: 0 0 8px; }
-  h2 { font-size: 20px; margin: 18px 0 12px; }
-  .sub { color: var(--hint); font-size: 15px; margin-bottom: 24px; line-height: 1.4; }
+  /* ---------- Шапка с эмблемой ---------- */
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 26px;
+  }
+  .logo {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 28px;
+    background: conic-gradient(from 210deg, var(--accent1), var(--accent2), var(--accent3), var(--accent1));
+    box-shadow: 0 0 24px rgba(123,92,255,0.45), inset 0 0 12px rgba(255,255,255,0.15);
+    animation: float 4s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+  .brand-name { font-size: 18px; font-weight: 800; letter-spacing: .5px; }
+  .brand-sub { font-size: 12px; color: var(--hint); letter-spacing: 1.5px; text-transform: uppercase; }
 
+  h1 { font-size: 30px; margin: 0 0 8px; line-height: 1.15; }
+  h2 { font-size: 20px; margin: 22px 0 12px; }
+  .sub { color: var(--hint); font-size: 15px; margin-bottom: 22px; line-height: 1.45; }
+
+  /* ---------- Карточки ---------- */
   .card {
     background: var(--card);
-    border-radius: 16px;
-    padding: 16px;
-    margin-bottom: 12px;
-    border: 2px solid transparent;
-    transition: border-color .15s, transform .1s;
+    border: 1.5px solid var(--card-border);
+    border-radius: 20px;
+    padding: 18px;
+    margin-bottom: 14px;
     cursor: pointer;
+    transition: transform .12s, border-color .15s, background .15s;
+    backdrop-filter: blur(8px);
   }
   .card:active { transform: scale(0.98); }
-  .card.selected { border-color: var(--accent); }
-  .card-title { font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+  .card.selected {
+    border-color: var(--accent2);
+    background: linear-gradient(135deg, rgba(35,213,171,0.12), rgba(123,92,255,0.12));
+  }
+  .card-title { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
   .card-desc { font-size: 14px; color: var(--hint); }
-  .card-price { font-size: 15px; color: var(--accent); margin-top: 8px; font-weight: 600; }
+  .card-price { font-size: 17px; font-weight: 800; margin-top: 10px; color: var(--accent2); }
+  .badge {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: linear-gradient(90deg, var(--accent1), var(--accent3));
+    vertical-align: middle;
+  }
 
+  /* ---------- Чипсы дат/времени ---------- */
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip {
-    padding: 10px 14px;
-    border-radius: 12px;
+    padding: 11px 15px;
+    border-radius: 14px;
     background: var(--card);
+    border: 1.5px solid var(--card-border);
     font-size: 15px;
+    font-weight: 600;
     cursor: pointer;
-    border: 2px solid transparent;
-    transition: border-color .15s;
+    transition: border-color .15s, background .15s;
   }
-  .chip.selected { border-color: var(--accent); }
+  .chip.selected {
+    border-color: var(--accent1);
+    background: linear-gradient(135deg, rgba(123,92,255,0.35), rgba(255,122,198,0.3));
+  }
 
+  /* ---------- Сводка ---------- */
   .summary {
     background: var(--card);
-    border-radius: 16px;
-    padding: 18px;
-    margin-top: 8px;
+    border: 1.5px solid var(--card-border);
+    border-radius: 20px;
+    padding: 8px 18px;
+    backdrop-filter: blur(8px);
   }
   .summary-row {
     display: flex;
     justify-content: space-between;
-    padding: 10px 0;
+    padding: 12px 0;
     font-size: 15px;
-    border-bottom: 1px solid rgba(255,255,255,0.06);
+    border-bottom: 1px solid rgba(255,255,255,0.07);
   }
   .summary-row:last-child { border-bottom: none; }
   .summary-row span:first-child { color: var(--hint); }
+  .summary-row .total { color: var(--accent2); font-weight: 800; font-size: 18px; }
 
-  .success-icon { font-size: 72px; text-align: center; margin: 40px 0 16px; }
-  .success-text { text-align: center; font-size: 24px; font-weight: 700; margin-bottom: 10px; }
-  .success-sub { text-align: center; color: var(--hint); font-size: 15px; line-height: 1.5; }
+  /* ---------- Успех ---------- */
+  .success-icon {
+    font-size: 76px;
+    text-align: center;
+    margin: 36px 0 12px;
+    animation: pop .5s cubic-bezier(.18,1.4,.4,1);
+  }
+  @keyframes pop {
+    0% { transform: scale(0.4); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .success-text { text-align: center; font-size: 26px; font-weight: 800; margin-bottom: 10px; }
+  .success-sub { text-align: center; color: var(--hint); font-size: 15px; line-height: 1.55; }
+
+  /* ---------- Кнопка-карточка на главной ---------- */
+  .cta {
+    background: linear-gradient(135deg, var(--accent1), var(--accent3));
+    border: none;
+    color: #fff;
+    border-radius: 20px;
+    padding: 18px;
+    font-size: 18px;
+    font-weight: 800;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 10px 30px rgba(123,92,255,0.35);
+    transition: transform .12s;
+  }
+  .cta:active { transform: scale(0.98); }
 </style>
 </head>
 <body>
 
   <!-- 1. Приветствие -->
   <div class="screen active" id="screen-welcome">
+    <div class="brand">
+      <div class="logo">🧘</div>
+      <div>
+        <div class="brand-name">SoulStudio</div>
+        <div class="brand-sub">Yoga & Wellness</div>
+      </div>
+    </div>
+
     <h1>Добро пожаловать ✨</h1>
     <div class="sub" id="welcomeUser">Загрузка...</div>
-    <div class="card" onclick="goTo('datetime')">
-      <div class="card-title">🧘‍♀️ Записаться на йогу</div>
-      <div class="card-desc">Выберите удобную дату и время</div>
+
+    <div class="cta" onclick="goTo('tariff')">📅 Записаться на йогу</div>
+  </div>
+
+  <!-- 2. Тариф -->
+  <div class="screen" id="screen-tariff">
+    <h2>Выберите формат</h2>
+
+    <div class="card" id="card-group" onclick="selectTariff('group')">
+      <div class="card-title">Групповое занятие</div>
+      <div class="card-desc">Мягкая практика в группе, 60 минут</div>
+      <div class="card-price">800 ₽ <span class="badge">выгодно</span></div>
+    </div>
+
+    <div class="card" id="card-private" onclick="selectTariff('private')">
+      <div class="card-title">Индивидуальное занятие</div>
+      <div class="card-desc">Персонально с инструктором, 60 минут</div>
+      <div class="card-price">2 500 ₽</div>
     </div>
   </div>
 
-  <!-- 2. Дата и время -->
+  <!-- 3. Дата и время -->
   <div class="screen" id="screen-datetime">
     <h2>Выберите дату</h2>
     <div class="chips" id="datesList"></div>
@@ -98,13 +208,13 @@
     <div class="chips" id="timesList"></div>
   </div>
 
-  <!-- 3. Подтверждение -->
+  <!-- 4. Подтверждение -->
   <div class="screen" id="screen-confirm">
     <h2>Проверьте запись</h2>
     <div class="summary" id="summaryBox"></div>
   </div>
 
-  <!-- 4. Успех -->
+  <!-- 5. Успех -->
   <div class="screen" id="screen-success">
     <div class="success-icon">✅</div>
     <div class="success-text">Вы записаны!</div>
@@ -122,14 +232,16 @@
       `Привет, ${user.first_name || 'друг'}! Рады видеть вас в SoulStudio.`;
   }
 
-  // Только йога
-  const service = { id: 'yoga', title: 'Йога', price: '800 ₽' };
+  const tariffs = {
+    group:   { id: 'group',   title: 'Групповое занятие',      price: '800 ₽',   priceNum: 800 },
+    private: { id: 'private', title: 'Индивидуальное занятие', price: '2 500 ₽', priceNum: 2500 }
+  };
 
   const times = ['09:00', '10:30', '12:00', '14:00', '16:30', '18:00', '19:30'];
 
-  let state = { date: null, dateLabel: null, time: null };
+  let state = { tariff: null, date: null, dateLabel: null, time: null };
 
-  const screens = ['welcome', 'datetime', 'confirm', 'success'];
+  const screens = ['welcome', 'tariff', 'datetime', 'confirm', 'success'];
   let currentIndex = 0;
 
   function goTo(name) {
@@ -147,30 +259,42 @@
   }
 
   function updateBackButton() {
-    if (currentIndex > 0 && currentIndex < 3) tg.BackButton.show();
+    if (currentIndex > 0 && currentIndex < 4) tg.BackButton.show();
     else tg.BackButton.hide();
   }
   tg.BackButton.onClick(back);
 
   function updateMainButton() {
     tg.MainButton.hide();
-    if (currentIndex === 1 && state.date && state.time) {
+    if (currentIndex === 1 && state.tariff) {
       tg.MainButton.setText('Далее');
       tg.MainButton.show();
-    } else if (currentIndex === 2) {
+    } else if (currentIndex === 2 && state.date && state.time) {
+      tg.MainButton.setText('Далее');
+      tg.MainButton.show();
+    } else if (currentIndex === 3) {
       tg.MainButton.setText('Записаться');
       tg.MainButton.show();
     }
   }
 
   tg.MainButton.onClick(() => {
-    if (currentIndex === 1 && state.date && state.time) {
+    if (currentIndex === 1 && state.tariff) {
+      goTo('datetime');
+    } else if (currentIndex === 2 && state.date && state.time) {
       renderSummary();
       goTo('confirm');
-    } else if (currentIndex === 2) {
+    } else if (currentIndex === 3) {
       submitBooking();
     }
   });
+
+  function selectTariff(id) {
+    state.tariff = tariffs[id];
+    document.getElementById('card-group').classList.toggle('selected', id === 'group');
+    document.getElementById('card-private').classList.toggle('selected', id === 'private');
+    updateMainButton();
+  }
 
   function renderDates() {
     const box = document.getElementById('datesList');
@@ -215,18 +339,19 @@
 
   function renderSummary() {
     document.getElementById('summaryBox').innerHTML = `
-      <div class="summary-row"><span>Услуга</span><span>${service.title}</span></div>
-      <div class="summary-row"><span>Цена</span><span>${service.price}</span></div>
+      <div class="summary-row"><span>Формат</span><span>${state.tariff.title}</span></div>
       <div class="summary-row"><span>Дата</span><span>${state.dateLabel}</span></div>
       <div class="summary-row"><span>Время</span><span>${state.time}</span></div>
+      <div class="summary-row"><span>Итого</span><span class="total">${state.tariff.price}</span></div>
     `;
   }
 
   function submitBooking() {
     const payload = {
       action: 'booking',
-      service: service.title,
-      price: service.price,
+      service: 'Йога',
+      tariff: state.tariff.title,
+      price: state.tariff.price,
       date: state.date,
       dateLabel: state.dateLabel,
       time: state.time,
@@ -237,7 +362,7 @@
     tg.sendData(JSON.stringify(payload));
 
     document.getElementById('successDetails').innerHTML =
-      `${service.title}<br>${state.dateLabel} в ${state.time}`;
+      `${state.tariff.title}<br>${state.dateLabel} в ${state.time}`;
     goTo('success');
   }
 
